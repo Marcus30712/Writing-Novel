@@ -2,6 +2,7 @@ import { STEPS, nextSteps } from './lib/flow.js';
 import { STATUS, newCard, pickCurrent, teamStatus, episodeId, pumpActions, needsAutoLengthFix, lengthNote } from './lib/cards.js';
 import { directWrite } from './lib/direct.js';
 import { conceptState } from './lib/concept.js';
+import { modelFor } from './lib/models.js';
 import { makeOnce, runWithLease } from './lib/guard.js';
 import { PROFILES, MATERIALS, buildResearchPrompt, buildExecutePrompt, parseResearch, parseExecute, ResponseFormatError } from './lib/prompts.js';
 import { checkLength } from './lib/length.js';
@@ -161,19 +162,27 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
     if (e?.code === 'not_granted') return 'Claude 사용 동의가 필요해요. 다시 시도하면 동의 창이 떠요.';
     return `Claude 호출이 실패했어요${e?.message ? `: ${e.message}` : ''}`;
   }
-  async function ask(prompt, card) {
+  const usedModel = (res, requested) => {
+    const m = res?.modelApplied;
+    if (typeof m === 'string' && m) return m;
+    if (m && typeof m === 'object') return m.model || m.id || requested;
+    return requested;
+  };
+  async function ask(prompt, card, phase, used) {
+    const { model, effort } = modelFor(card.step, phase);
     if (!sample) throw new Error('이 화면에서는 Claude를 부를 수 없어요');
     const prog = () => document.getElementById(`prog-${card.id}`);
-    const res = await sample(prompt, { modelTier: 'complex', cache: false, onText: ({ text }) => { const p = prog(); if (p) p.textContent = `${text.length.toLocaleString('ko-KR')}자`; } });
+    const res = await sample(prompt, { model, modelTier: 'complex', effort, cache: false, onText: ({ text }) => { const p = prog(); if (p) p.textContent = `${text.length.toLocaleString('ko-KR')}자`; } });
+    if (used) used[phase] = usedModel(res, model);
     if (res.truncated) throw new ResponseFormatError('응답이 중간에 끊겼어요');
     return res.text;
   }
-  async function askParsed(prompt, card, parse) {
+  async function askParsed(prompt, card, parse, phase, used) {
     try {
-      return parse(await ask(prompt, card));
+      return parse(await ask(prompt, card, phase, used));
     } catch (e) {
       if (!(e instanceof ResponseFormatError)) throw e;
-      return parse(await ask(`${prompt}\n\n주의: 직전 응답이 형식에 맞지 않았다(${e.message}). 반드시 JSON 하나만 출력한다.`, card));
+      return parse(await ask(`${prompt}\n\n주의: 직전 응답이 형식에 맞지 않았다(${e.message}). 반드시 JSON 하나만 출력한다.`, card, phase, used));
     }
   }
 
@@ -286,8 +295,9 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
         await execute({ ...card }, { directive: card.directive });
         return;
       }
-      const r = await askParsed(buildResearchPrompt(card.step, gather(card)), card, parseResearch);
-      await putCard({ ...card, status: STATUS.WAIT, research: r, error: null });
+      const used = {};
+      const r = await askParsed(buildResearchPrompt(card.step, gather(card)), card, parseResearch, 'research', used);
+      await putCard({ ...card, status: STATUS.WAIT, research: r, error: null, models: { ...(card.models || {}), ...(used.research ? { research: used.research } : {}) } });
     });
   }
 
@@ -297,16 +307,17 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
     const ctx = gather(run);
     if (run.step === 'E3D') ctx.role = 'writer';
     const parse = (t) => parseExecute(run.step, t, run.role, run.target);
-    let out = await askParsed(buildExecutePrompt(run.step, ctx, choice), run, parse);
+    const used = {};
+    let out = await askParsed(buildExecutePrompt(run.step, ctx, choice), run, parse, 'execute', used);
     if (needsAutoLengthFix(run.step) && out.body) {
       const len = checkLength(out.body);
       if (!len.ok) {
         const fix = `${len.diff < 0 ? `${-len.diff}자 부족` : `${len.diff}자 초과`}. 공백 포함 4,500~6,000자에 맞춰 다시 쓴다. 사건과 설정은 바꾸지 않는다.`;
-        out = await askParsed(buildExecutePrompt(run.step, { ...ctx, extra: fix }, choice), run, parse);
+        out = await askParsed(buildExecutePrompt(run.step, { ...ctx, extra: fix }, choice), run, parse, 'execute', used);
       }
     }
     const result = await applyResult(run, out, choice);
-    await putCard({ ...run, status: STATUS.DONE, report: out.report || '', result });
+    await putCard({ ...run, status: STATUS.DONE, report: out.report || '', result, models: { ...(run.models || {}), ...(used.execute ? { execute: used.execute } : {}) } });
     await spawn(run, result);
   }
 

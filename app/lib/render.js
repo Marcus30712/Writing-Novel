@@ -1,6 +1,7 @@
 import { STEPS } from './flow.js';
 import { STATUS } from './cards.js';
 import { PROFILES } from './prompts.js';
+import { modelLabel } from './models.js';
 
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -94,7 +95,8 @@ export function cardHTML(card, { isOwner = false, context } = {}) {
     inner = STEPS[card.step]?.mode === 'approve' ? approveBlock(card, isOwner, context) : optionsForm(card, isOwner);
   } else {
     const choice = card.choice?.option?.title || card.choice?.directive || '';
-    inner = `${choice ? `<p class="meta">선택: ${esc(choice)}</p>` : ''}<details><summary>보고 보기</summary><p>${esc(card.report || '')}</p>${card.research?.summary ? `<p class="meta">조사: ${esc(card.research.summary)}</p>` : ''}</details>`;
+    const used = [card.models?.research && `조사 ${modelLabel(card.models.research)}`, card.models?.execute && `실행 ${modelLabel(card.models.execute)}`].filter(Boolean).join(' · ');
+    inner = `${choice ? `<p class="meta">선택: ${esc(choice)}</p>` : ''}<details><summary>보고 보기</summary><p>${esc(card.report || '')}</p>${card.research?.summary ? `<p class="meta">조사: ${esc(card.research.summary)}</p>` : ''}${used ? `<p class="meta">모델: ${esc(used)}</p>` : ''}</details>`;
   }
   return `<article class="card card-${card.status === STATUS.DONE ? 'done' : 'open'}" data-id="${esc(card.id)}">${head(card)}${inner}</article>`;
 }
