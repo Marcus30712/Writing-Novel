@@ -1,32 +1,34 @@
-# 무협 작가실 → GitHub 반영 절차
+# 무협 작가실 → GitHub 반영 절차 (잠금 반영)
 
 앱(무협 작가실)의 저장 공간이 원본이다. 반영은 앱 → GitHub 한쪽 방향으로만 한다. 사장님이 대화창에서 반영을 요청하고 선택형 질문 창에서 "푸시"를 승인했을 때만 진행한다.
 
+**공개되는 것:** 팀 소개, 작품 제목과 한 줄 소개, 승인된 회차 번호
+**잠기는 것:** 원고(회차 제목 포함), 설정집, 줄거리·구성표, 회차 기획 메모, 팀 보고
+
 - 앱 slug: `8be00af7-ce8e-41f2-867a-2d9d350c8d61` (`app/ARTIFACT.md` 참고)
+- 공개 열쇠: `docs/data/key.json`. 개인 열쇠는 사장님 브라우저에만 있고 저장소에 넣지 않는다.
 
 ## 절차
 
-1. `db_list` / `db_get`(claude-artifacts 도구)으로 아래 경로의 문서를 모두 읽는다.
-2. 대응표대로 저장소 파일을 쓴다. 기존 파일은 덮어쓴다.
-3. 회차 파일마다 `python3 tools/check_episode.py episodes/epNNN.md`를 실행한다. `승인` 회차가 분량 기준을 벗어나면 그대로 두되 PR 설명에 적는다.
-4. `python3 -m pytest -q`와 `sh -c 'node --test tests/js/*.test.mjs'`를 실행해 통과를 확인한다.
-5. 작품 기획이 승인돼 있으면(`project/state`의 phase가 `연재`) README의 "작품" 칸을 제목과 승인 회차 수로 채운다.
-6. 작업 브랜치에 커밋하고 푸시한 뒤, PR을 만들어 main에 합친다.
+1. **내려받기.** `db_list`·`db_get`(claude-artifacts 도구)으로 앱 문서를 읽어 **저장소 밖** 임시 폴더에 `export.json` 한 파일로 쓴다(예: `/tmp/wn-export/export.json`). 모양은 이렇다.
 
-## 경로 대응표
+   ```
+   { state, episodes: {epNNN: {title, status, body}}, bible: {style|world|factions|characters|timeline: {text}},
+     planning: {concepts|synopsis|outline: {text}}, notes: {epNNN: {...}}, reviews: {epNNN: {...}} }
+   ```
 
-| 앱 저장 공간 | 저장소 파일 | 변환 |
-|---|---|---|
-| `project/state` | (README "작품" 칸) | phase, title, episode 사용 |
-| `planning/concepts`, `planning/synopsis`, `planning/outline` | `planning/concepts.md`, `synopsis.md`, `outline.md` | `text` 그대로 |
-| `notes/epNNN` | `planning/notes/epNNN.md` | `text` 그대로 |
-| `bible/style`, `bible/world`, `bible/factions`, `bible/characters`, `bible/timeline` | `bible/<같은 이름>.md` | `text` 그대로 |
-| `episodes/epNNN` | `episodes/epNNN.md` | 1행 `# N화. {title}`(제목에 이미 "N화"가 있으면 `# {title}`), 2행 `상태: {status}`, 빈 줄, `body` |
-| `reviews/epNNN` | `reviews/epNNN.md` | `reviews/_template.md` 형식. planner·writer·guardian·editor·owner 값을 해당 칸에, gaps·mismatches는 해당 칸 아래 목록으로 |
-| `cards/` | (반영하지 않음) | 작업 기록용 |
-| `market/YYYY-Www` | (반영하지 않음) | 주간 시장 메모, 앱 안에서만 사용 |
+   앱 저장 공간 경로와의 대응: `project/state` → state, `episodes/` → episodes, `bible/` → bible, `planning/` → planning, `notes/` → notes, `reviews/` → reviews. `cards/`(작업 기록), `market/`(주간 시장 메모), `episodes`의 `beforeEdit` 필드는 넣지 않는다.
+2. **분량 확인.** 승인된 회차마다 임시 폴더에 `# N화. 제목` / `상태: 승인` / 본문 형식으로 써서 `python3 tools/check_episode.py`로 잰다. 벗어나면 PR 설명에 적는다.
+3. **잠그기.** `node tools/build-public.mjs /tmp/wn-export/export.json`을 실행한다.
+   - `docs/data/public.json`을 쓰고, `docs/data/sealed/`를 새로 만든다.
+   - 승인된 회차와 그 기획 메모·팀 보고만 잠가 올린다.
+   - 설정집·기획 문서는 단계가 `연재`일 때만 잠가 올린다.
+4. **새는지 검사.** `node tools/check-public.mjs /tmp/wn-export/export.json`을 실행한다. "새는 곳 없음"이 나와야 한다.
+5. **테스트.** `python3 -m pytest -q`와 `sh -c 'node --test tests/js/*.test.mjs'`를 실행한다.
+6. **반영.** 작업 브랜치에 커밋하고 푸시한 뒤, PR을 만들어 main에 합친다. 끝나면 임시 폴더를 지운다.
 
 ## 주의
 
+- 저장소의 `episodes/`, `bible/`, `planning/`, `reviews/` 폴더에는 빈 틀만 둔다. 실제 내용을 평문으로 쓰지 않는다. 문체 기준(`bible/style.md`)은 원래 공개라 예외다.
 - GitHub에서 고친 내용은 앱으로 돌아가지 않는다. 내용 수정은 앱의 [팀원에게 지시]로 한다.
-- `episodes`의 `beforeEdit` 필드는 반영하지 않는다(편집 전 원고 임시 보관용).
+- 개인 열쇠를 잃으면 새 열쇠 쌍을 만들고(`node tools/make-keys.mjs <저장소 밖 폴더> --force`), 이 절차로 전부 다시 잠근다. 단, 예전 열쇠로 잠근 파일은 git 기록에 남으므로, 열쇠가 남에게 새어 나간 경우에는 다시 잠가도 지난 원고를 보호하지 못한다.

@@ -109,9 +109,11 @@ def test_claude_md_rules():
 
 def test_readme_links_team():
     text = read("README.md")
-    for _, name, img in TEAM:
-        assert f"team/{img}" in text
+    for _, name, _ in TEAM:
         assert name in text
+    team = read("team/README.md")
+    for _, _, img in TEAM:
+        assert img in team
 
 
 def test_guardian_recheck_has_next_step():
@@ -156,3 +158,41 @@ def test_sync_doc_paths():
     text = read("docs/app-sync.md")
     for p in ("project/state", "cards/", "planning/", "notes/", "bible/", "episodes/", "reviews/", "market/"):
         assert p in text, p
+
+
+import re
+
+
+def test_readme_card_news():
+    text = read("README.md")
+    head = "\n".join(text.splitlines()[:10])
+    assert "https://marcus30712.github.io/Writing-Novel/" in head
+    assert "바로 플레이" in head
+    for i in range(1, 5):
+        assert f"docs/img/card-0{i}.png" in text
+        assert (ROOT / f"docs/img/card-0{i}.png").is_file()
+
+
+def test_fallback_marked_unused():
+    for skill in ("plan-novel", "write-episode"):
+        _, body = frontmatter(f".claude/skills/{skill}/SKILL.md")
+        first = body.strip().split("\n\n")[1]
+        assert "쓰지 않음" in first, skill
+    assert "쓰지 않음" in read("CLAUDE.md")
+
+
+def test_sync_doc_seals():
+    text = read("docs/app-sync.md")
+    for word in ("build-public.mjs", "check-public.mjs", "저장소 밖"):
+        assert word in text
+    assert "| `episodes/epNNN` | `episodes/epNNN.md`" not in text
+
+
+def test_no_private_key_in_repo():
+    import subprocess
+    files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    pat = re.compile(r"MII[A-Za-z0-9+/]{3}IBADANBgkqhkiG9w0BAQEFAAS")
+    for f in files:
+        if f.endswith((".png", ".jpg")):
+            continue
+        assert not pat.search(re.sub(r"\s+", "", (ROOT / f).read_text(encoding="utf-8", errors="ignore"))), f
