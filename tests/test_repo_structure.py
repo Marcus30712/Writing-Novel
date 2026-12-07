@@ -213,3 +213,10 @@ def test_app_tabbar_clears_home_indicator():
     assert re.search(r"calc\(\s*\d+px\s*\+\s*env\(safe-area-inset-bottom\)\)", tabs), tabs
     wrap = re.search(r"\.wrap\{[^}]*\}", html).group(0)
     assert "safe-area-inset-top" in wrap and "safe-area-inset-bottom" in wrap
+
+
+def test_app_header_does_not_hide_under_claude_button():
+    html = read("app/index.html")
+    top = re.search(r"\.top\{[^}]*\}", html).group(0)
+    assert "flex-direction:column" in top
+    assert re.search(r"\.top h1\{[^}]*white-space:nowrap", html)

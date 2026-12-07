@@ -3,6 +3,8 @@ import { STATUS, newCard, pickCurrent, teamStatus, episodeId, pumpActions, needs
 import { directWrite } from './lib/direct.js';
 import { conceptState } from './lib/concept.js';
 import { modelFor } from './lib/models.js';
+import { makeWakeKeeper } from './lib/wake.js';
+import { errorMessage } from './lib/errors.js';
 import { makeOnce, runWithLease } from './lib/guard.js';
 import { PROFILES, MATERIALS, buildResearchPrompt, buildExecutePrompt, parseResearch, parseExecute, ResponseFormatError } from './lib/prompts.js';
 import { checkLength } from './lib/length.js';
@@ -20,6 +22,9 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
   let db = null, sample = null, isOwner = false, ready = false;
   const data = { cards: [], episodes: {}, bible: {}, planning: {}, notes: {}, reviews: {}, market: null, state: null };
   const inFlight = new Set();
+  const wake = makeWakeKeeper();
+  const syncWake = () => { wake.sync(inFlight.size > 0); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) wake.lost(); else wake.visible(); });
 
   // ---------- 화면 ----------
   let route = location.hash.replace('#', '') || 'home';
@@ -156,12 +161,7 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
   }
 
   // ---------- Claude 호출 ----------
-  function sampleError(e) {
-    if (e instanceof ResponseFormatError) return `응답 형식이 맞지 않았어요: ${e.message}`;
-    if (e?.code === 'rate_limited') return '사용 한도에 걸렸어요. 잠시 뒤 다시 시도해 주세요.';
-    if (e?.code === 'not_granted') return 'Claude 사용 동의가 필요해요. 다시 시도하면 동의 창이 떠요.';
-    return `Claude 호출이 실패했어요${e?.message ? `: ${e.message}` : ''}`;
-  }
+  const sampleError = errorMessage;
   const usedModel = (res, requested) => {
     const m = res?.modelApplied;
     if (typeof m === 'string' && m) return m;
@@ -276,6 +276,7 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
   async function withLease(card, fn) {
     if (inFlight.has(card.id)) return;
     inFlight.add(card.id);
+    syncWake();
     try {
       const r = await runWithLease(db.doc(`cards/${card.id}`), tabId, fn, { ttl: 60000, renewEvery: 30000 });
       if (!r.ran) {
@@ -286,6 +287,7 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
       await putCard({ ...card, status: STATUS.ERROR, error: sampleError(e) }).catch(() => {});
     } finally {
       inFlight.delete(card.id);
+      syncWake();
     }
   }
 
