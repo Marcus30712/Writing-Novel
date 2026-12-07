@@ -196,3 +196,11 @@ def test_no_private_key_in_repo():
         if f.endswith((".png", ".jpg")):
             continue
         assert not pat.search(re.sub(r"\s+", "", (ROOT / f).read_text(encoding="utf-8", errors="ignore"))), f
+
+
+def test_public_page_tabbar_clears_home_indicator():
+    html = read("docs/index.html")
+    assert "viewport-fit=cover" in html
+    tabs = re.search(r"\.tabs\{[^}]*\}", html).group(0)
+    assert re.search(r"padding[^;]*calc\(\s*\d+px\s*\+\s*env\(safe-area-inset-bottom\)\)", tabs), tabs
+    assert re.search(r"\.wrap\{[^}]*env\(safe-area-inset-bottom\)", html)
