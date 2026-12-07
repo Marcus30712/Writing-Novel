@@ -204,3 +204,12 @@ def test_public_page_tabbar_clears_home_indicator():
     tabs = re.search(r"\.tabs\{[^}]*\}", html).group(0)
     assert re.search(r"padding[^;]*calc\(\s*\d+px\s*\+\s*env\(safe-area-inset-bottom\)\)", tabs), tabs
     assert re.search(r"\.wrap\{[^}]*env\(safe-area-inset-bottom\)", html)
+
+
+def test_app_tabbar_clears_home_indicator():
+    html = read("app/index.html")
+    assert "viewport-fit=cover" in html
+    tabs = re.search(r"\.tabs\{[^}]*\}", html).group(0)
+    assert re.search(r"calc\(\s*\d+px\s*\+\s*env\(safe-area-inset-bottom\)\)", tabs), tabs
+    wrap = re.search(r"\.wrap\{[^}]*\}", html).group(0)
+    assert "safe-area-inset-top" in wrap and "safe-area-inset-bottom" in wrap

@@ -70,3 +70,13 @@ test('profiles and materials tables', () => {
   for (const r of ['planner', 'writer', 'editor', 'guardian']) assert.ok(PROFILES[r].name && PROFILES[r].persona);
   for (const s of ['P1', 'P2', 'P3', 'E1', 'E2', 'E3', 'E3F', 'E3D', 'E4', 'E5', 'E5R', 'E6', 'E8', 'LEN', 'DIRECT']) assert.ok(Array.isArray(MATERIALS[s]), s);
 });
+
+test('P1 research asks for three distinct concepts, not existing story', () => {
+  const p = buildResearchPrompt('P1', { materials: {}, market: '회귀물 강세' });
+  assert.ok(p.includes('콘셉트 후보 3개'));
+  assert.ok(p.includes('아직 줄거리'));
+  assert.ok(!p.includes('지금까지 승인된 회차 요약'));
+});
+test('E1 research keeps story scope', () => {
+  assert.ok(buildResearchPrompt('E1', { materials: {}, market: '' }).includes('승인된 회차'));
+});
