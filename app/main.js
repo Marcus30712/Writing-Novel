@@ -1,6 +1,7 @@
 import { STEPS, nextSteps } from './lib/flow.js';
 import { STATUS, newCard, pickCurrent, teamStatus, episodeId, pumpActions, needsAutoLengthFix, lengthNote } from './lib/cards.js';
 import { directWrite } from './lib/direct.js';
+import { conceptState } from './lib/concept.js';
 import { makeOnce, runWithLease } from './lib/guard.js';
 import { PROFILES, MATERIALS, buildResearchPrompt, buildExecutePrompt, parseResearch, parseExecute, ResponseFormatError } from './lib/prompts.js';
 import { checkLength } from './lib/length.js';
@@ -203,7 +204,7 @@ import { esc, face, cardHTML, readerHTML, markdownHTML } from './lib/render.js';
         const rows = out.concepts.map((c, i) => `| ${i + 1} | ${c.title} | ${c.pitch} | ${c.hero} | ${c.fun} | ${c.pros} | ${c.cons} |`).join('\n');
         const picked = choice.option?.title || choice.directive || '';
         await save('planning/concepts', { text: `# 콘셉트 후보\n\n| 후보 | 제목 후보 | 한 줄 소개 | 주인공 | 핵심 재미 | 장점 | 단점 |\n|---|---|---|---|---|---|---|\n${rows}\n\n## 사장님 선택\n${picked}` });
-        await merge('project/state', { title: out.concepts[0]?.title || picked });
+        await merge('project/state', conceptState(out.concepts));
         break;
       }
       case 'P2':

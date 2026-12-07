@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무협 작가실</title>
+<meta name="description" content="AI 작가 팀이 전통 무협을 요즘 웹소설 문체로 씁니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#17140f);--paper:light-dark(#fffdf8,#221e18);--ink:light-dark(#1f1b16,#efe7da);--sub:light-dark(#6b6155,#b3a796);--line:light-dark(#e4dccd,#3a342b);--seal:light-dark(#b8342a,#e0675b);--seal-bg:light-dark(#f7e3df,#3a2420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif KR",serif;font-weight:700;line-height:1.2;margin:0}
+a{color:var(--seal)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.primary{background:var(--seal);border-color:var(--seal);color:#fff}
+button:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
+.meta{color:var(--sub);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.seal{width:40px;height:40px;border-radius:8px;background:var(--seal);color:#fff;display:grid;place-items:center;font-family:"Noto Serif KR",serif;font-weight:700;font-size:20px;flex:none}
+.top h1{font-size:26px}.top p{margin:0;color:var(--sub);font-size:14px}
+.intro{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 20px;margin-bottom:22px}
+.intro h2{font-size:clamp(26px,6vw,36px);margin:4px 0 8px;text-wrap:balance}
+.intro .pitch{font-size:18px;margin:0 0 6px}
+.eyebrow{margin:0;color:var(--seal);font-size:14px;font-weight:500}
+.section{font-size:20px;margin:26px 0 12px}
+.eps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ep{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.ep a,.ep.locked{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:56px;color:var(--ink);text-decoration:none}
+.ep.locked{flex-wrap:wrap;color:var(--sub)}.ep.locked b{color:var(--ink)}.ep.locked small{flex-basis:100%;font-size:14px}
+.ep.open{border-color:var(--seal)}.ep.open span{flex:1}
+.reader h2{font-size:26px;margin:4px 0 16px}.prose{font-size:18px;line-height:1.9}.prose p{margin:0 0 1em}
+.epnav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.epnav a{min-height:44px;display:inline-flex;align-items:center}
+.member{display:flex;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.member img{border-radius:50%;object-fit:cover;flex:none}.member h3{font-size:18px}.member p{margin:2px 0}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin-bottom:8px}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:500}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.bible h3{font-size:16px;margin:12px 0 4px}.li{margin:0 0 4px}
+.settings{display:grid;gap:12px}.row{display:flex;gap:8px;flex-wrap:wrap}
+.note{background:var(--seal-bg);border-radius:12px;padding:10px 12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--sub);text-decoration:none;font-size:15px}
+.tabs a[aria-current=page]{color:var(--seal);font-weight:700}
+</style>
+<div class="wrap">
+  <header class="top"><span class="seal" aria-hidden="true">武</span><div><h1>무협 작가실</h1><p>AI 작가 팀이 쓰는 전통 무협, 요즘 문체</p></div></header>
+  <main id="view"><p class="meta">불러오는 중이에요.</p></main>
+</div>
+<nav class="tabs" aria-label="화면">
+  <a href="#home" data-tab="home">소개</a><a href="#episodes" data-tab="episodes">원고</a><a href="#team" data-tab="team">팀</a><a href="#settings" data-tab="settings">설정</a>
+</nav>
+<script type="module" src="site.js"></script>
+</body>
+</html>

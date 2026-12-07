@@ -1,0 +1,13 @@
+*{box-sizing:border-box;margin:0}
+html,body{width:var(--w);height:var(--h)}
+body{background:#f6f1e7;color:#1f1b16;font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;padding:72px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+h1,h2,.serif{font-family:"Noto Serif CJK KR","Noto Serif KR",serif;font-weight:700;line-height:1.15}
+.seal{width:84px;height:84px;border-radius:14px;background:#b8342a;color:#fff;display:grid;place-items:center;font-family:"Noto Serif CJK KR",serif;font-weight:700;font-size:46px}
+.brand{display:flex;align-items:center;gap:22px;font-size:34px;font-family:"Noto Serif CJK KR",serif;font-weight:700}
+.eyebrow{color:#b8342a;font-size:30px;font-weight:700;letter-spacing:.02em}
+.sub{color:#6b6155}
+.paper{background:#fffdf8;border:2px solid #e4dccd;border-radius:28px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:26px;color:#6b6155}
+.btn{background:#b8342a;color:#fff;border-radius:999px;padding:18px 40px;font-size:32px;font-weight:700}
+.face{border-radius:50%;object-fit:cover;border:4px solid #fffdf8;box-shadow:0 0 0 2px #e4dccd}
+.ink{position:absolute;right:-120px;bottom:-140px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#1f1b1612,transparent 70%)}

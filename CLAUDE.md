@@ -21,17 +21,24 @@
 - 앱 저장 공간이 원본이다. GitHub 반영은 사장님이 "푸시"를 승인했을 때 `docs/app-sync.md` 절차대로 한다.
 - 매주 월요일 오전 9:41(서울)에 예약 작업 "무협 작가실 시장 조사"가 시장 메모를 앱에 넣는다.
 - 앱 코드: `app/`. 논리 테스트는 `sh -c 'node --test tests/js/*.test.mjs'`로 돌린다. 앱을 고치면 `publish_files`로 같은 slug에 다시 올린다.
-- 아래 대화창 흐름(`plan-novel`, `write-episode`)은 앱을 쓰기 전의 예비 방법이다. 앱을 쓰기 시작한 뒤에는 대화창에서 내용을 바꾸지 않는다.
+- 아래 대화창 흐름(`plan-novel`, `write-episode`)은 **쓰지 않음**. 원고를 저장소에 평문으로 올리기 때문이다.
+
+## 공개 페이지와 원고 열쇠
+- 공개 페이지: https://marcus30712.github.io/Writing-Novel/ (GitHub Pages, `main` 브랜치 `/docs`)
+- 누구나 보는 것: 팀 소개, 작품 제목과 한 줄 소개, 승인된 회차 번호. 원고·설정집·기획 문서는 잠긴 파일(`docs/data/sealed/`)로만 올린다.
+- 공개 열쇠는 `docs/data/key.json`이고, 개인 열쇠는 사장님 브라우저(설정 → 원고 열쇠)에만 있다. 개인 열쇠를 저장소나 커밋에 절대 넣지 않는다.
+- GitHub 반영은 `docs/app-sync.md`의 잠금 절차대로 한다. 커밋 전에 반드시 `node tools/check-public.mjs`로 새는 곳이 없는지 확인한다.
+- 공개 페이지 코드: `docs/index.html`, `docs/site.js`, `docs/lib/`. README 카드뉴스는 `tools/cards/`에서 `python3 tools/cards/render.py`로 다시 만든다.
 
 ## 사장님 말 → 할 일
 
 | 사장님이 하는 말 | 할 일 |
 |---|---|
-| "작품 기획 시작" | `plan-novel` 스킬 |
-| "N화 써 줘" | `write-episode` 스킬 (N = 회차 번호) |
+| "작품 기획 시작" | 앱에서 [작품 기획 시작] 안내 (`plan-novel` 스킬은 쓰지 않음 — 원고를 평문으로 올림) |
+| "N화 써 줘" | 앱에서 [N화 시작] 안내 (`write-episode` 스킬은 쓰지 않음 — 원고를 평문으로 올림) |
 | "GitHub에 반영해 줘" | `docs/app-sync.md` 절차 (푸시 승인 후) |
-| "설정집 보여 줘" | `bible/` 요약 |
-| "진행 상황" | `episodes/` 상태 줄과 `planning/outline.md` 비교 요약 |
+| "설정집 보여 줘" | 앱 저장 공간 `bible/` 요약 |
+| "진행 상황" | 앱 저장 공간(`episodes`, `planning/outline`)을 읽어 요약 |
 
 ## 팀원 (서브에이전트, `.claude/agents/`)
 
@@ -51,10 +58,11 @@
 
 | 폴더 | 내용 |
 |---|---|
-| `planning/` | 콘셉트, 줄거리, 구성표, 회차 기획 메모 |
-| `bible/` | 설정집과 문체 기준 |
-| `episodes/` | 원고 |
-| `reviews/` | 회차별 팀 보고 |
+| `planning/` | 기획 문서 빈 틀 (실제 내용은 앱과 잠긴 파일) |
+| `bible/` | 설정집 빈 틀과 문체 기준 (실제 설정은 앱과 잠긴 파일) |
+| `episodes/` | 원고 형식 틀 (실제 원고는 앱과 잠긴 파일) |
+| `reviews/` | 팀 보고 형식 틀 |
 | `team/` | 팀 소개 |
 | `tools/`, `tests/` | 분량 도구와 확인 테스트 (`python3 -m pytest -q`) |
+| `docs/` | 공개 페이지(GitHub Pages)와 잠긴 데이터, 카드뉴스 이미지 |
 | `docs/superpowers/` | 설계와 계획 문서 |
