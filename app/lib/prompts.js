@@ -38,6 +38,17 @@ export const RESEARCH_SCOPE = {
   guardian: '이번 회차와 관련된 설정·인물·연표 항목과 기획 메모의 새 큰 요소 목록을 미리 뽑아 둔다.',
 };
 
+// 단계마다 조사 범위가 역할 기본값과 다를 때 쓴다
+export const STEP_FOCUS = {
+  P1: {
+    scope: '새 작품을 처음 기획하는 단계다. 아직 줄거리·구성표·회차는 하나도 없으니 찾지 말고 없다고 말하지도 않는다. 이번 주 시장 메모와 문체 기준, 무협 장르 지식으로 무엇이 요즘 독자에게 통할지 정리한다.',
+    options: '옵션은 정확히 3개로, 각각 서로 다른 작품 콘셉트 후보다. title은 제목 후보, detail은 "주인공 · 한 줄 소개 · 핵심 재미"를 한두 줄로 쓴다. 즉 콘셉트 후보 3개를 낸다. 주인공 유형과 핵심 재미가 서로 겹치지 않게 한다.',
+  },
+  P2: {
+    scope: '사장님이 고른 콘셉트로 전체 줄거리와 1권 구성표를 짜는 단계다. 아직 회차는 없다. 콘셉트 문서와 시장 메모를 읽는다.',
+  },
+};
+
 export const MATERIALS = {
   P1: ['market', 'bible:style'],
   P2: ['planning:concepts', 'market', 'bible:style'],
@@ -129,8 +140,10 @@ export function buildResearchPrompt(step, ctx = {}) {
   return [
     header(step, ctx.role),
     `\n## 지금 할 일: ${STEPS[step].label} — 조사·학습 단계`,
-    `조사 범위: ${RESEARCH_SCOPE[r]}`,
-    '자료를 읽고 배운 점을 정리한 뒤, 사장님께 진행 방법 옵션 2~3개를 제안한다. 추천은 정확히 1개.',
+    `조사 범위: ${STEP_FOCUS[step]?.scope ?? RESEARCH_SCOPE[r]}`,
+    STEP_FOCUS[step]?.options
+      ? `${STEP_FOCUS[step].options} 추천은 정확히 1개.`
+      : '자료를 읽고 배운 점을 정리한 뒤, 사장님께 진행 방법 옵션 2~3개를 제안한다. 추천은 정확히 1개.',
     '아직 실제 작업은 실행하지 않는다. 원고나 문서를 쓰지 말고 옵션만 낸다.',
     materialsBlock(ctx) + marketBlock(step, ctx),
     '\n## 출력 형식',

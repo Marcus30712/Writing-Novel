@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>무협 작가실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -22,7 +22,7 @@ button.primary{background:var(--seal);border-color:var(--seal);color:#fff}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -77,7 +77,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--sub);min-height:32px}
 .member-card{display:grid;gap:10px;margin-bottom:16px}.member-card img{width:100%;border-radius:16px}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);width:min(520px,92vw);padding:18px}
 dialog::backdrop{background:rgba(0,0,0,.4)}dialog form{display:grid;gap:10px}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 0 calc(10px + env(safe-area-inset-bottom))}
 .tabs a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--sub);text-decoration:none;font-size:15px}
 .tabs a[aria-current=page]{color:var(--seal);font-weight:700}
 </style>
