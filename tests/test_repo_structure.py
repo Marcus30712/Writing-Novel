@@ -133,3 +133,26 @@ def test_editor_returns_big_length_gap_to_writer():
 def test_mismatch_rule_only_for_new_big_elements():
     assert "목록에 없는 새 큰 요소" in read(".claude/agents/guardian.md")
     assert "새 큰 요소는 기획 메모" in read(".claude/agents/writer.md")
+
+
+APP_FILES = [
+    "app/index.html", "app/main.js",
+    "app/lib/length.js", "app/lib/flow.js", "app/lib/prompts.js", "app/lib/cards.js", "app/lib/render.js",
+] + [f"app/img/face-{r}.jpg" for r, _, _ in TEAM]
+
+
+def test_app_files_exist():
+    missing = [p for p in APP_FILES if not (ROOT / p).is_file()]
+    assert missing == []
+
+
+def test_claude_md_mentions_app():
+    text = read("CLAUDE.md")
+    assert "무협 작가실" in text
+    assert "docs/app-sync.md" in text
+
+
+def test_sync_doc_paths():
+    text = read("docs/app-sync.md")
+    for p in ("project/state", "cards/", "planning/", "notes/", "bible/", "episodes/", "reviews/", "market/"):
+        assert p in text, p

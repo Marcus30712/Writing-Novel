@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무협 작가실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 조용한 작가 공방. 사장님이 결정할 것 하나만 또렷하게.
+   IDEA: 한지 위에 놓인 결재 문서 — 붉은 낙관이 찍힐 자리가 결정 버튼.
+   PICTURE: 네 팀원의 얼굴 줄과 그 아래 한 장의 결정 카드.
+   COLOUR/TYPE: 한지 #f6f1e7, 먹 #1f1b16, 낙관 주홍 #b8342a. 제목 Noto Serif KR, 본문 Noto Sans KR.
+   LAYOUT: 휴대폰 한 줄 기둥(최대 720px), 아래 탭 고정. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#17140f);--paper:light-dark(#fffdf8,#221e18);--ink:light-dark(#1f1b16,#efe7da);--sub:light-dark(#6b6155,#b3a796);--line:light-dark(#e4dccd,#3a342b);--seal:light-dark(#b8342a,#e0675b);--seal-bg:light-dark(#f7e3df,#3a2420);--ok:light-dark(#2f6b3d,#8fcf9c);--warn:light-dark(#8a5a00,#f0c46a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif KR",serif;font-weight:700;line-height:1.2;margin:0}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.primary{background:var(--seal);border-color:var(--seal);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.top h1{font-size:28px}.top .where{color:var(--sub);font-size:14px;white-space:nowrap}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.member{text-align:center;font-size:13px}
+.member .face{display:block;margin:0 auto 4px;width:60px;height:60px}
+.member b{display:block;font-weight:500}.member span{color:var(--sub)}
+.member.wait .face{outline:3px solid var(--seal);outline-offset:2px}.member.wait span{color:var(--seal);font-weight:500}
+.face{border-radius:50%;object-fit:cover;background:var(--line);flex:none}
+.face-owner{display:inline-flex;align-items:center;justify-content:center;background:var(--seal-bg);color:var(--seal);font-weight:700}
+</style>
+<div class="wrap">
+  <header class="top"><h1>무협 작가실</h1><span class="where" id="where">불러오는 중</span></header>
+  <section class="team" id="team" aria-label="팀원 상태"></section>
+  <p id="flash" class="note" role="status" hidden></p>
+  <main id="view"><p class="meta">작업실을 여는 중이에요.</p></main>
+</div>
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card-open{border-color:var(--seal)}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-head div{flex:1}.card-head b{display:block;font-weight:700}.card-head .sub{color:var(--sub);font-size:14px}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--line);color:var(--sub);white-space:nowrap}
+.chip-결정대기{background:var(--seal-bg);color:var(--seal)}.chip-오류{background:var(--seal-bg);color:var(--seal)}
+.research p{margin:0 0 8px}.reason,.meta{color:var(--sub);font-size:14px}
+.opts{border:0;padding:0;margin:8px 0 12px;display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.opt.rec{border-color:var(--seal)}.opt input{margin-top:5px;accent-color:var(--seal)}
+.opt small{display:block;color:var(--sub);font-size:14px}
+.tag{font-style:normal;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--seal-bg);color:var(--seal)}
+.working{color:var(--sub);display:flex;align-items:center;gap:8px;margin:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--seal);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.err{color:var(--seal)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.revise{margin-top:12px;display:grid;gap:8px}.areas{display:flex;gap:14px;flex-wrap:wrap}
+.note{background:var(--seal-bg);border-radius:12px;padding:10px 12px;margin:8px 0}
+details{margin-top:8px}summary{cursor:pointer;color:var(--sub);min-height:32px}
+.prose p{margin:0 0 1em}.li{margin:0 0 4px}
+.empty{text-align:center;padding:28px 16px;border:1px dashed var(--line);border-radius:16px}
+.empty p{color:var(--sub)}
+.section-title{font-size:18px;margin:22px 0 10px}
+.list a{display:flex;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.list a span{color:var(--sub);white-space:nowrap}
+.reader h2{font-size:24px;margin-bottom:4px}.reader .prose{font-size:18px;line-height:1.9;margin-top:16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.bible h3{font-size:17px;margin:16px 0 6px}
+.member-card{display:grid;gap:10px;margin-bottom:16px}.member-card img{width:100%;border-radius:16px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.4)}dialog form{display:grid;gap:10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--sub);text-decoration:none;font-size:15px}
+.tabs a[aria-current=page]{color:var(--seal);font-weight:700}
+</style>
+<nav class="tabs" aria-label="화면">
+  <a href="#home" data-tab="home">홈</a><a href="#episodes" data-tab="episodes">원고</a><a href="#bible" data-tab="bible">설정집</a><a href="#team" data-tab="team">팀</a>
+</nav>
+<dialog id="direct">
+  <form method="dialog" id="direct-form">
+    <h2 style="font-size:20px">팀원에게 지시</h2>
+    <label>누구에게<select id="d-role"><option value="writer">채다온 (작가)</option><option value="editor">강유진 (에디터)</option><option value="guardian">백소연 (가디언)</option><option value="planner">윤서경 (플래너)</option></select></label>
+    <label>무엇을<select id="d-target"></select></label>
+    <label>지시 내용<textarea id="d-text" rows="3" placeholder="예: 3화 둘째 문단의 오타를 고쳐 주세요"></textarea></label>
+    <p class="err" id="d-err" hidden>지시 내용을 적어 주세요.</p>
+    <div class="row"><button class="primary" id="d-send" value="send">지시하기</button><button value="cancel" formnovalidate>닫기</button></div>
+  </form>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
